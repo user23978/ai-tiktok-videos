@@ -146,7 +146,7 @@ def voiceover(sc, sr=44100):
     k = Kokoro(os.path.join(TTS_DIR, "kokoro-v1.0.onnx"), os.path.join(TTS_DIR, "voices-v1.0.bin"))
     clips = []
     for s in sc["scenes"]:
-        a, r = k.create(s.get("say", s["text"]), voice=sc.get("voice", "af_heart"), speed=sc.get("speed", 1.1), lang="en-us")
+        a, r = k.create(s.get("say", s["text"]), voice=sc.get("voice", "am_adam"), speed=sc.get("speed", 1.05), lang="en-us")
         a = np.interp(np.arange(int(len(a) * sr / r)) * r / sr, np.arange(len(a)), a)  # resample
         clips.append(a)
         s["dur"] = max(s.get("min", 1.2), len(a) / sr + 0.35)
@@ -160,7 +160,7 @@ def voiceover(sc, sr=44100):
 def main(script_path, out_path):
     sc = json.load(open(script_path))
     tmp = os.path.join(HERE, "build"); os.makedirs(tmp, exist_ok=True)
-    voice = voiceover(sc) if sc.get("voice", "af_heart") != "none" else None
+    voice = voiceover(sc) if sc.get("voice", "am_adam") != "none" else None
     total = sum(s["dur"] for s in sc["scenes"])
     files, t0, cuts = [], 0.0, []
     for i, s in enumerate(sc["scenes"]):
