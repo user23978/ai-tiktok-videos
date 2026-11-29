@@ -137,9 +137,30 @@ def music(total, bpm, cuts, path, sr=44100):
         w.writeframes((out * 32767).astype(np.int16).tobytes())
 
 
+TTS_DIR = os.environ.get("TTS_DIR", "/home/claude/tts")
+
+
+def voiceover(sc, sr=44100):
+    """Kokoro TTS (free, local). Sets each scene's dur to fit its line; returns the voice track."""
+    from kokoro_onnx import Kokoro
+    k = Kokoro(os.path.join(TTS_DIR, "kokoro-v1.0.onnx"), os.path.join(TTS_DIR, "voices-v1.0.bin"))
+    clips = []
+    for s in sc["scenes"]:
+        a, r = k.create(s.get("say", s["text"]), voice=sc.get("voice", "af_heart"), speed=sc.get("speed", 1.1), lang="en-us")
+        a = np.interp(np.arange(int(len(a) * sr / r)) * r / sr, np.arange(len(a)), a)  # resample
+        clips.append(a)
+        s["dur"] = max(s.get("min", 1.2), len(a) / sr + 0.35)
+    total = sum(s["dur"] for s in sc["scenes"])
+    track, t0 = np.zeros(int(total * sr) + sr), 0.0
+    for s, a in zip(sc["scenes"], clips):
+        i = int((t0 + 0.12) * sr); track[i:i + len(a)] += a; t0 += s["dur"]
+    return track[:int(total * sr)]
+
+
 def main(script_path, out_path):
     sc = json.load(open(script_path))
     tmp = os.path.join(HERE, "build"); os.makedirs(tmp, exist_ok=True)
+    voice = voiceover(sc) if sc.get("voice", "af_heart") != "none" else None
     total = sum(s["dur"] for s in sc["scenes"])
     files, t0, cuts = [], 0.0, []
     for i, s in enumerate(sc["scenes"]):
@@ -151,6 +172,15 @@ def main(script_path, out_path):
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", silent], check=True)
     wav = os.path.join(tmp, "music.wav")
     music(total, sc.get("bpm", 100), cuts, wav)
+    if voice is not None:  # music sits well under the voice
+        with wave.open(wav) as w:
+            m = np.frombuffer(w.readframes(w.getnframes()), np.int16) / 32767
+        n = min(len(m), len(voice))
+        mix = m[:n] * 0.22 + voice[:n] / (np.abs(voice).max() + 1e-9) * 0.85
+        mix = np.clip(mix, -1, 1)
+        with wave.open(wav, "w") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100)
+            w.writeframes((mix * 32767).astype(np.int16).tobytes())
     tmpout = out_path + ".tmp.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", silent, "-i", wav, "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", tmpout], check=True)
