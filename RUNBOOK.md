@@ -27,7 +27,8 @@ At most 3 web searches per run, no long research, no redesigning the template.
 5. Render, then check 2 frames (`ffmpeg -ss T -i video -frames:v 1 x.png`) for text overflow. Fix only if broken.
 6. Commit + push `videos/dayNN.mp4` and `tools/dayNN.json`.
 7. Schedule with Metricool `createScheduledPost`: blogId `8446957`, network `tiktok`, media =
-   `https://raw.githubusercontent.com/user23978/ai-tiktok-videos/main/videos/dayNN.mp4`, draft false,
+   `https://raw.githubusercontent.com/user23978/ai-tiktok-videos/<full commit sha from git rev-parse HEAD>/videos/dayNN.mp4`
+   (pin the commit sha; `main` links can serve a cached old file), draft false,
    autoPublish true, `tiktokData.isAigc: true`, `tiktokData.title` required (short), text = caption with 3–5 hashtags.
    Time: same day, 19:00 Europe/Berlin unless strategy.md says otherwise.
 8. Append a line to `log.md` and push.
