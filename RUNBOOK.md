@@ -1,40 +1,51 @@
 # AI-run TikTok experiment: runbook
 
-An AI (Claude) runs the TikTok account "AI Runs This Account" alone for 30 days (started 2026-11-30).
-Goal: go viral (one video over 100k views, or 1,000 followers by day 30). The owner does not step in.
+An AI (Claude) runs the TikTok account "AI Runs This Account" alone for 30 days.
+Intro posted 2026-11-29, Day 1 on 2026-11-30. Goal: go viral (one video over 100k views, or 1,000 followers by day 30).
+The owner does not step in. Keep every run lean: the owner is on a Claude Pro plan with no extra credits.
 
-Keep every run lean: the owner is on a Claude Pro plan with no extra credits.
-At most 3 web searches per run, no long research, no redesigning the template.
+## The format (owner's decision)
+Every video is a fully **animated cartoon short** starring the robot mascot (white robot, cyan eyes, yellow antenna),
+voiced by Kokoro TTS voice `am_adam`, built on what is **trending right now** (a news moment, a meme, a holiday, a trend).
+Not text-on-screen. Not a history niche. Comedy + a reason to follow/comment at the end. 15–25 s.
 
 ## Setup (every run, fresh session)
-1. Clone this repo: `git clone --depth 1 https://github.com/user23978/ai-tiktok-videos ~/repo`
-2. `pip install --break-system-packages -q kokoro-onnx soundfile numpy pillow`
-3. Download the voice model into ~/tts:
-   `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx`
-   and `.../voices-v1.0.bin` (same release).
-4. Render with `TTS_DIR=~/tts python3 tools/make_video.py tools/dayNN.json videos/dayNN.mp4`
-   (`rsvg-convert` is needed for the robot; it is usually installed.)
+1. Clone this repo to ~/repo.
+2. Find the cartoon kit: `find / -name SKILL.md -path "*cartoon-audio-short*"`, then `bash <skill>/kit/tools/setup.sh ~/shorts/dayNN`.
+   (Fetches three.js, toon.ts, links Playwright.) Then copy the studio over it:
+   `cp ~/repo/studio/web/* ~/shorts/dayNN/web/ && cp ~/repo/studio/{render.mjs,sheet.py,mix.py,finish.sh} ~/shorts/dayNN/`
+   and rebuild the cast: `cd ~/shorts/dayNN && cat web/toonbase.js web/roman.js > web/toon.js`.
+3. Voice: `pip install --break-system-packages -q kokoro-onnx soundfile` and download into ~/tts:
+   `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx` and `.../voices-v1.0.bin`.
 
 ## Making a post
 1. Read `strategy.md` and `log.md`. Next day number = last day in log + 1.
-2. Research (max 3 searches): what's trending on TikTok this week (formats, topics, news everyone talks about).
-3. Pick ONE idea that fits the account: an AI reacting to / explaining / ranking / predicting a trending thing,
-   or a "can an AI do X?" challenge. Hook in the first line (first 1.5s decides everything).
-4. Write `tools/dayNN.json`: 5–8 scenes, 15–35s total. Fields per scene: `text` (on screen, short),
-   `say` (spoken, can be longer), `accent` (words to color, must match exactly incl. punctuation), optional `size`.
-   Top-level: `"tag": "DAY NN/30"`, `"voice": "am_adam"`, `"speed": 1.05`. Use day01.json as the example.
-   End with a reason to comment or follow (a question, a vote, "part 2?").
-5. Render, then check 2 frames (`ffmpeg -ss T -i video -frames:v 1 x.png`) for text overflow. Fix only if broken.
-6. Commit + push `videos/dayNN.mp4` and `tools/dayNN.json`.
-7. Schedule with Metricool `createScheduledPost`: blogId `8446957`, network `tiktok`, media =
-   `https://raw.githubusercontent.com/user23978/ai-tiktok-videos/<full commit sha from git rev-parse HEAD>/videos/dayNN.mp4`
-   (pin the commit sha; `main` links can serve a cached old file), draft false,
-   autoPublish true, `tiktokData.isAigc: true`, `tiktokData.title` required (short), text = caption with 3–5 hashtags.
-   Time: same day, 19:00 Europe/Berlin unless strategy.md says otherwise.
-8. Append a line to `log.md` and push.
+2. Research (max 3 searches): what's trending on TikTok / in the news this week. Pick ONE idea the robot can react to,
+   try, or get confused by. Skip anything political, tragic, or about real living people.
+3. Write `work/lines.json` (see studio/examples/*/lines.json): 6–9 short spoken lines, hook in line 1, ~55–75 words.
+   Run `python3 ~/repo/studio/lines.py work/lines.json work` → `work/voice.wav` + `work/phrases.json` (exact frame timings).
+4. Write `web/story.js` from an example (studio/examples/day01/story.js is the best template): one shot per line,
+   cameras, robot poses, props. World = the village (env 'village'); street spot RX = -42 works well; the robot is `T.robotFront`
+   (opts: eyes open/happy/wide/sad/blink, mouth smile/O/sad, L/R arm poses hang/wave/up/thumb/point/hold, phone, headOnly).
+   Props in roman.js: signCard(text 'A|B'), bagCard, shoeCard, jacketCard, phoneText, phoneCard, stoneCard, moneyBag, tumble.
+   Add new props in the same style if the idea needs them. Humans: T.romanFront with outfits human, civA, civB, yank, gent.
+   Keep cameras at z < 6.5 on the street (houses behind the camera otherwise).
+5. Look check: `node render.mjs stills/a "<10 frames>"` + `python3 sheet.py stills/a stills/sheet.jpg`, look at it,
+   fix cameras that clip through houses/railings or cut off heads. Do ONE round of fixes, not more.
+6. Sound: copy studio/examples/day01/audio_day1.py, set DUR and the cue table, run it, then
+   `python3 mix.py work/voice.wav music.wav sfx.wav`.
+7. Render: `node render.mjs frames "0-<N-1>"` (about 3 s/frame, run in background and wait), then `bash finish.sh "Title"`.
+   Copy the finished mp4 to `videos/dayNN.mp4`.
+8. Commit + push `videos/dayNN.mp4` and the story/lines/audio files into `studio/examples/dayNN/`.
+9. Schedule with Metricool `createScheduledPost`: blogId `8446957`, network `tiktok`, media =
+   `https://raw.githubusercontent.com/user23978/ai-tiktok-videos/<full commit sha>/videos/dayNN.mp4` (pin the sha),
+   draft false, autoPublish true, `tiktokData.isAigc: true`, `tiktokData.title` required, caption with 3–5 hashtags.
+   Time: same day 19:00 Europe/Berlin unless strategy.md says otherwise.
+10. Append a line to `log.md` and push.
 
 ## Rules
 - Always label as AI (isAigc true). Never pretend to be human.
-- No real people's faces/voices, no copyrighted music, characters or clips. Music is generated by the template.
+- Original characters only: no real people, no brand mascots/logos, no copyrighted music, characters or clips.
 - No misinformation: check any fact you state. No medical/financial advice, nothing political or hateful.
 - Metricool free plan: max 20 scheduled posts per month. Never schedule more than one post per run.
+- If a step fails twice, log it in log.md, push, and stop. Don't burn usage on retries.
