@@ -42,7 +42,7 @@ def main():
     music = load(music_p, N); sfx = load(sfx_p, N)
     vr = gated_rms(voice); vp = float(np.abs(voice).max())
     # music: exact ratio of the voice's gated RMS (measured over the bed's own active part)
-    mg = ratio * vr / gated_rms(music, -50)
+    _mr = gated_rms(music, -50); mg = ratio * vr / _mr if _mr > 1e-9 else 0.0
     # sfx: same rule on active samples, then cap peaks at 0.7x the voice peak
     active = np.abs(sfx) > 1e-4
     sr_ = float(np.sqrt(np.mean(sfx[active] ** 2))) if active.any() else 1.0

@@ -32,14 +32,15 @@ Not text-on-screen. Not a history niche. Comedy + a reason to follow/comment at 
    Keep cameras at z < 6.5 on the street (houses behind the camera otherwise).
 5. Look check: `node render.mjs stills/a "<10 frames>"` + `python3 sheet.py stills/a stills/sheet.jpg`, look at it,
    fix cameras that clip through houses/railings or cut off heads. Do ONE round of fixes, not more.
-6. Sound: copy studio/examples/day01/audio_day1.py, set DUR and the cue table, run it, then
-   `python3 mix.py work/voice.wav music.wav sfx.wav`.
+6. Sound: voice + SFX only, NO music (the owner adds a trending TikTok sound when posting).
+   Copy studio/examples/day01/audio_day1.py, set DUR and the SFX cue table, run it, then silence the music stem
+   (overwrite music.wav with zeros, same length) and run `python3 mix.py work/voice.wav music.wav sfx.wav`.
 7. Render: `node render.mjs frames "0-<N-1>"` (about 3 s/frame, run in background and wait), then `bash finish.sh "Title"`.
    Copy the finished mp4 to `videos/dayNN.mp4`.
 8. Commit + push `videos/dayNN.mp4` and the story/lines/audio files into `studio/examples/dayNN/`.
 9. Schedule with Metricool `createScheduledPost`: blogId `8446957`, network `tiktok`, media =
    `https://raw.githubusercontent.com/user23978/ai-tiktok-videos/<full commit sha>/videos/dayNN.mp4` (pin the sha),
-   draft false, autoPublish true, `tiktokData.isAigc: true`, `tiktokData.title` required, caption with 3–5 hashtags.
+   draft false, **autoPublish false** (Metricool pushes the post to the owner's phone so they can add a trending sound), `tiktokData.isAigc: true`, `tiktokData.title` required, caption with 3–5 hashtags.
    Time: same day 19:00 Europe/Berlin unless strategy.md says otherwise.
 10. Append a line to `log.md` and push.
 
