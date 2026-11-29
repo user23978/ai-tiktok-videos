@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 -60 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#25F4EE"/><stop offset="1" stop-color="#FE2C55"/>
+    </linearGradient>
+  </defs>
+  <rect y="-60" width="1024" height="1084" fill="url(#bg)"/>
+  <line x1="512" y1="170" x2="512" y2="270" stroke="#111" stroke-width="28" stroke-linecap="round"/>
+  <circle cx="512" cy="160" r="42" fill="#FFE14D" stroke="#111" stroke-width="20"/>
+  <rect x="232" y="270" width="560" height="470" rx="120" fill="#fff" stroke="#111" stroke-width="28"/>
+  <rect x="190" y="420" width="50" height="150" rx="25" fill="#111"/>
+  <rect x="784" y="420" width="50" height="150" rx="25" fill="#111"/>
+  <rect x="300" y="350" width="424" height="250" rx="80" fill="#111"/>
+  <circle cx="415" cy="470" r="52" fill="#25F4EE"/>
+  <circle cx="609" cy="470" r="52" fill="#25F4EE"/>
+  <circle cx="430" cy="455" r="16" fill="#fff"/>
+  <circle cx="624" cy="455" r="16" fill="#fff"/>
+  <path d="M440 650 Q512 700 584 650" stroke="#111" stroke-width="26" fill="none" stroke-linecap="round"/>
+</svg>
